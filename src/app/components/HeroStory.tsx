@@ -1,19 +1,17 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Download, Landmark, Map as MapIcon, Network, Repeat, Satellite, ShieldCheck, Ticket } from "lucide-react";
 import type { Scene3D } from "./scene3d";
-import { CHAPTERS, DONE, NOW, STATS, TAGS, type Row } from "./storyData";
+import { CHAPTER_COUNT, getChapters, getDone, getNow, getStats, getTags, type Row } from "./storyData";
+import { useLang } from "../lib/i18n";
 import { asset } from "../lib/asset";
 import styles from "./heroStory.module.css";
 
 const STEP_SECONDS = 4.5;
-const COUNT = CHAPTERS.length;
+const COUNT = CHAPTER_COUNT;
+const STEP_COUNT = 4; // every chapter explains four steps
 const ICONS = { network: Network, repeat: Repeat, shield: ShieldCheck, ticket: Ticket, satellite: Satellite, map: MapIcon, bank: Landmark };
-const TABS = [
-  { key: "now", label: "Working on", rows: NOW },
-  { key: "done", label: "Completed", rows: DONE },
-] as const;
 const clamp = (n: number, a = 0, b = 1) => Math.max(a, Math.min(b, n));
 const ease = (t: number) => t * t * (3 - 2 * t);
 
@@ -25,6 +23,16 @@ const toStory = (p: number) => {
 };
 
 export default function HeroStory({ goto }: { goto: (id: string) => (e: React.MouseEvent) => void }) {
+  const { lang, t } = useLang();
+  const chapters = useMemo(() => getChapters(lang), [lang]);
+  const now = useMemo(() => getNow(lang), [lang]);
+  const done = useMemo(() => getDone(lang), [lang]);
+  const stats = useMemo(() => getStats(lang), [lang]);
+  const tags = useMemo(() => getTags(lang), [lang]);
+  const tabs = [
+    { key: "now", label: t("Working on", "Sedang dikerjakan"), rows: now },
+    { key: "done", label: t("Completed", "Selesai"), rows: done },
+  ] as const;
   const rootRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -148,7 +156,7 @@ export default function HeroStory({ goto }: { goto: (id: string) => (e: React.Mo
       let elapsed = (now - b.start) / 1000;
       // a step picked by the visitor stays a while longer before the tour resumes
       if (chapter > 0 && elapsed > STEP_SECONDS * (b.held ? 3 : 1)) {
-        chooseRef.current(chapter, (b.step + 1) % CHAPTERS[chapter - 1].steps.length, false);
+        chooseRef.current(chapter, (b.step + 1) % STEP_COUNT, false);
         b = beatRef.current;
         elapsed = 0;
       }
@@ -209,8 +217,8 @@ export default function HeroStory({ goto }: { goto: (id: string) => (e: React.Mo
   }, []);
 
   useEffect(() => { chooseRef.current = choose; });
-  const current = beat.chapter > 0 ? CHAPTERS[beat.chapter - 1] : null;
-  const rows: readonly Row[] = TABS.find((t) => t.key === tab)!.rows;
+  const current = beat.chapter > 0 ? chapters[beat.chapter - 1] : null;
+  const rows: readonly Row[] = tabs.find((x) => x.key === tab)!.rows;
 
   const jump = (i: number) => () => {
     const root = rootRef.current;
@@ -222,7 +230,7 @@ export default function HeroStory({ goto }: { goto: (id: string) => (e: React.Mo
   return (
     <section id="home" ref={rootRef} className={styles.story} style={{ height: `${(COUNT + 1) * 100}vh` }} aria-labelledby="hero-title">
       <div ref={stageRef} className={styles.stage}>
-        <h1 id="hero-title" className={styles.srOnly}>Syauqi Akmal Deffansyah, IT Support and Application Engineer</h1>
+        <h1 id="hero-title" className={styles.srOnly}>{t("Syauqi Akmal Deffansyah, IT Support and Application Engineer", "Syauqi Akmal Deffansyah, IT Support dan Application Engineer")}</h1>
 
         <div className={styles.halo} aria-hidden="true" />
         <div ref={lightRef} className={styles.light} aria-hidden="true" />
@@ -243,9 +251,9 @@ export default function HeroStory({ goto }: { goto: (id: string) => (e: React.Mo
           <div className={styles.dash}>
             <header className={styles.dashHead}>
               <p className={styles.name}>Syauqi Akmal Deffansyah</p>
-              <p className={styles.role}>IT Support and Application Engineer</p>
+              <p className={styles.role}>{t("IT Support and Application Engineer", "IT Support dan Application Engineer")}</p>
               <dl className={styles.stats}>
-                {STATS.map((x) => (
+                {stats.map((x) => (
                   <div key={x.label}>
                     <dt>{x.label}</dt>
                     <dd>{x.value}</dd>
@@ -255,10 +263,10 @@ export default function HeroStory({ goto }: { goto: (id: string) => (e: React.Mo
             </header>
 
             <div className={styles.dashBody}>
-              <div className={styles.tabs} role="tablist" aria-label="Work status" data-tab={tab}>
-                {TABS.map((t) => (
-                  <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}>
-                    {t.label} <span>{t.rows.length}</span>
+              <div className={styles.tabs} role="tablist" aria-label={t("Work status", "Status pekerjaan")} data-tab={tab}>
+                {tabs.map((tab2) => (
+                  <button key={tab2.key} type="button" role="tab" aria-selected={tab === tab2.key} onClick={() => setTab(tab2.key)}>
+                    {tab2.label} <span>{tab2.rows.length}</span>
                   </button>
                 ))}
               </div>
@@ -274,7 +282,7 @@ export default function HeroStory({ goto }: { goto: (id: string) => (e: React.Mo
                           <strong>{r.title}</strong>
                           <small>{r.note}</small>
                           {r.progress && (
-                            <span className={styles.meter} role="img" aria-label={`${r.progress.done} of ${r.progress.total} controls done`}>
+                            <span className={styles.meter} role="img" aria-label={t(`${r.progress.done} of ${r.progress.total} controls done`, `${r.progress.done} dari ${r.progress.total} kontrol selesai`)}>
                               <i style={{ width: `${(r.progress.done / r.progress.total) * 100}%` }} />
                             </span>
                           )}
@@ -288,7 +296,7 @@ export default function HeroStory({ goto }: { goto: (id: string) => (e: React.Mo
               </ul>
 
               <div className={styles.cta}>
-                <a href="#projects" onClick={goto("projects")} className={styles.btnPrimary}>View my work</a>
+                <a href="#projects" onClick={goto("projects")} className={styles.btnPrimary}>{t("View my work", "Lihat karya saya")}</a>
                 <a href={asset("/CV_Syauqi_Akmal_Deffansyah_2026.pdf")} download="CV_Syauqi_Akmal_Deffansyah.pdf" className={styles.btnGhost}>
                   <Download size={16} aria-hidden="true" /> CV
                 </a>
@@ -298,14 +306,14 @@ export default function HeroStory({ goto }: { goto: (id: string) => (e: React.Mo
         </div>
 
         {/* click areas over the 3D miniatures */}
-        {TAGS.map((t, i) => (
-          <button key={`hit-${t.pin}`} ref={(el) => { hitRefs.current[i] = el; }} type="button" tabIndex={-1} className={styles.hit} onClick={jump(i + 1)} aria-label={`Open ${t.pin}`} />
+        {tags.map((tag, i) => (
+          <button key={`hit-${i}`} ref={(el) => { hitRefs.current[i] = el; }} type="button" tabIndex={-1} className={styles.hit} onClick={jump(i + 1)} aria-label={t(`Open ${tag.pin}`, `Buka ${tag.pin}`)} />
         ))}
 
         {/* status tags under the miniatures */}
-        {TAGS.map((t, i) => (
-          <button key={t.pin} ref={(el) => { tagRefs.current[i] = el; }} type="button" tabIndex={-1} className={styles.tag} onClick={jump(i + 1)}>
-            <span className={t.current ? styles.live : styles.past} aria-hidden="true" /> <b>{t.pin}</b> <small>{t.status}</small>
+        {tags.map((tag, i) => (
+          <button key={`tag-${i}`} ref={(el) => { tagRefs.current[i] = el; }} type="button" tabIndex={-1} className={styles.tag} onClick={jump(i + 1)}>
+            <span className={tag.current ? styles.live : styles.past} aria-hidden="true" /> <b>{tag.pin}</b> <small>{tag.status}</small>
           </button>
         ))}
 
@@ -324,7 +332,7 @@ export default function HeroStory({ goto }: { goto: (id: string) => (e: React.Mo
           </button>
         ))}
 
-        {CHAPTERS.map((c, ci) => {
+        {chapters.map((c, ci) => {
           const active = beat.chapter === ci + 1 ? beat.step : 0;
           return (
             <article key={c.nav} ref={(el) => { chapterRefs.current[ci] = el; }} className={styles.chapter}>
@@ -356,14 +364,14 @@ export default function HeroStory({ goto }: { goto: (id: string) => (e: React.Mo
                     </div>
                   ))}
                 </dl>
-                <a href="#projects" onClick={goto("projects")} className={styles.btnGhost}>See all projects</a>
+                <a href="#projects" onClick={goto("projects")} className={styles.btnGhost}>{t("See all projects", "Lihat semua proyek")}</a>
               </div>
             </article>
           );
         })}
 
-        <nav className={styles.steps} aria-label="Introduction chapters">
-          {["Dashboard", ...CHAPTERS.map((c) => c.nav)].map((label, i) => (
+        <nav className={styles.steps} aria-label={t("Introduction chapters", "Bab pengantar")}>
+          {["Dashboard", ...chapters.map((c) => c.nav)].map((label, i) => (
             <button key={label} ref={(el) => { dotRefs.current[i] = el; }} type="button" onClick={jump(i)} aria-current={i === 0 ? "step" : "false"}>
               <span>{label}</span>
             </button>

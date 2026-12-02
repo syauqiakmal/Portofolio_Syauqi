@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { asset } from "./lib/asset";
+import { LanguageProvider } from "./lib/i18n";
 import { Geist, Geist_Mono, Anton, Instrument_Serif, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
@@ -43,7 +44,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${serif.variable} ${heading.variable} antialiased`}>
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
     

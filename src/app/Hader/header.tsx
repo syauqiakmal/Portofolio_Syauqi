@@ -3,16 +3,19 @@ import { useEffect, useRef, useState } from "react";
 import { Download, Menu, X } from "lucide-react";
 import styles from "./Header.module.css";
 import { asset } from "../lib/asset";
+import { useLang } from "../lib/i18n";
 
-const LINKS = [
-  { id: "home", label: "Home" },
-  { id: "about", label: "About" },
-  { id: "projects", label: "Projects" },
-  { id: "skills", label: "Skills" },
-  { id: "contact", label: "Contact" },
-];
+const LINK_IDS = ["home", "about", "projects", "skills", "contact"] as const;
 
 const Header = () => {
+  const { lang, setLang, t } = useLang();
+  const LINKS = [
+    { id: "home", label: t("Home", "Beranda") },
+    { id: "about", label: t("About", "Tentang") },
+    { id: "projects", label: t("Projects", "Proyek") },
+    { id: "skills", label: t("Skills", "Keahlian") },
+    { id: "contact", label: t("Contact", "Kontak") },
+  ];
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("home");
@@ -44,7 +47,7 @@ const Header = () => {
 
   /* Scroll-spy */
   useEffect(() => {
-    const targets = LINKS.map((l) => document.getElementById(l.id)).filter(Boolean) as HTMLElement[];
+    const targets = LINK_IDS.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     if (!targets.length || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(
       (entries) => {
@@ -81,11 +84,11 @@ const Header = () => {
 
   return (
     <>
-      <a href="#main" className={styles.skip}>Skip to content</a>
+      <a href="#main" className={styles.skip}>{t("Skip to content", "Lewati ke konten")}</a>
       <header className={`${styles.header} ${scrolled ? styles.scrolled : ""}`} data-active={active}>
-        <nav className={styles.nav} aria-label="Main navigation">
+        <nav className={styles.nav} aria-label={t("Main navigation", "Navigasi utama")}>
           <div className={styles.inner} ref={wrapRef}>
-            <a href="#home" onClick={go("home")} className={styles.logo} aria-label="Syauqi Akmal Deffansyah, back to top">
+            <a href="#home" onClick={go("home")} className={styles.logo} aria-label={t("Syauqi Akmal Deffansyah, back to top", "Syauqi Akmal Deffansyah, kembali ke atas")}>
               <span className={styles.mark} aria-hidden="true">S</span>
               <span className={styles.logoText}>Syauqi<span className={styles.dot}>.</span></span>
             </a>
@@ -106,6 +109,13 @@ const Header = () => {
             </ul>
 
             <div className={styles.actions}>
+              <div className={styles.lang} role="group" aria-label={t("Language", "Bahasa")}>
+                {(["en", "id"] as const).map((l) => (
+                  <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l} lang={l}>
+                    {l.toUpperCase()}
+                  </button>
+                ))}
+              </div>
               <a href={asset("/CV_Syauqi_Akmal_Deffansyah_2026.pdf")} download="CV_Syauqi_Akmal_Deffansyah.pdf" className={styles.cta}>
                 <Download size={16} aria-hidden="true" /> <span>CV</span>
               </a>
@@ -115,7 +125,7 @@ const Header = () => {
                 onClick={() => setOpen((v) => !v)}
                 aria-expanded={open}
                 aria-controls="mobile-menu"
-                aria-label={open ? "Close menu" : "Open menu"}
+                aria-label={open ? t("Close menu", "Tutup menu") : t("Open menu", "Buka menu")}
               >
                 {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
               </button>
@@ -133,7 +143,7 @@ const Header = () => {
                 </a>
               ))}
               <a href={asset("/CV_Syauqi_Akmal_Deffansyah_2026.pdf")} download="CV_Syauqi_Akmal_Deffansyah.pdf" className={styles.drawerCta}>
-                <Download size={16} aria-hidden="true" /> Download CV
+                <Download size={16} aria-hidden="true" /> {t("Download CV", "Unduh CV")}
               </a>
             </div>
           </div>

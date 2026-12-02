@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import SectionHeading from "../components/SectionHeading";
 import { asset } from "../lib/asset";
+import { useLang } from "../lib/i18n";
 import styles from "./skills.module.css";
 
 type Group = "frontend" | "backend" | "data" | "integration";
@@ -54,12 +55,39 @@ const skills: Skill[] = [
   { id: 18, name: "SQL", group: "data", level: 80, description: "Queries, troubleshooting, tracing", logo: `${DEV}/mysql/mysql-original.svg` },
 ];
 
-const GROUPS: { key: "all" | Group; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "integration", label: "Integration & Support" },
-  { key: "frontend", label: "Frontend" },
-  { key: "backend", label: "Backend" },
-  { key: "data", label: "Data & DevOps" },
+const DESC_ID: Record<number, string> = {
+  101: "Dukungan gateway, penelusuran transaksi, fitur baru",
+  102: "Konversi, RCA, UAT/SIT",
+  103: "Carbon app, hot deploy, log",
+  104: "Dukungan treasury, EIR, pemeliharaan",
+  105: "Laporan insiden, penanganan P1 sampai P4",
+  107: "Dukungan server, log, pemeliharaan",
+  108: "Query log, penelusuran SQL, skrip",
+  4: "Pengembangan mobile, Expo",
+  7: "Type safety, interface",
+  8: "HTML semantik, aksesibilitas",
+  9: "Flexbox, Grid, animasi",
+  16: "REST API, backend ticketing CISA",
+  15: "Pengembangan API, konkurensi",
+  6: "Express, API",
+  11: "MVC, Blade, pengembangan API",
+  13: "NoSQL, agregasi",
+  12: "Kontainerisasi",
+  18: "Query, troubleshooting, penelusuran",
+};
+
+const CERT_DESC_ID: Record<number, string> = {
+  1: "Mempresentasikan paper penelitian di ICoDSA tentang penerapan data science.",
+  2: "Membangun aplikasi web responsif dengan HTML, CSS, JavaScript, Firebase, dan Git dalam tim agile.",
+  3: "Sistem perbankan, treasury, trade finance, dan pembayaran; membangun frontend ticketing CISA; microservices dengan Golang, Redis, RabbitMQ, PostgreSQL, dan Docker.",
+};
+
+const GROUPS: { key: "all" | Group; label: string; id: string }[] = [
+  { key: "all", label: "All", id: "Semua" },
+  { key: "integration", label: "Integration & Support", id: "Integrasi & Support" },
+  { key: "frontend", label: "Frontend", id: "Frontend" },
+  { key: "backend", label: "Backend", id: "Backend" },
+  { key: "data", label: "Data & DevOps", id: "Data & DevOps" },
 ];
 
 const certificates = [
@@ -98,7 +126,7 @@ const certificates = [
   },
 ];
 
-const levelLabel = (level: number) => (level >= 90 ? "Advanced" : level >= 78 ? "Proficient" : "Working knowledge");
+const levelLabel = (level: number, id: boolean) => (level >= 90 ? (id ? "Mahir" : "Advanced") : level >= 78 ? (id ? "Cakap" : "Proficient") : id ? "Dasar" : "Working knowledge");
 const levelWidth = (level: number) => (level >= 90 ? 92 : level >= 78 ? 72 : 52);
 
 function useReveal<T extends HTMLElement>() {
@@ -119,6 +147,7 @@ function useReveal<T extends HTMLElement>() {
 }
 
 function SkillCard({ skill, index }: { skill: Skill; index: number }) {
+  const { lang } = useLang();
   const { ref, visible } = useReveal<HTMLDivElement>();
   const Icon = skill.icon;
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -145,9 +174,9 @@ function SkillCard({ skill, index }: { skill: Skill; index: number }) {
       <div className={styles.cardText}>
         <div className={styles.nameRow}>
           <span className={styles.name}>{skill.name}</span>
-          <span className={styles.levelTag}>{levelLabel(skill.level)}</span>
+          <span className={styles.levelTag}>{levelLabel(skill.level, lang === "id")}</span>
         </div>
-        <span className={styles.desc}>{skill.description}</span>
+        <span className={styles.desc}>{lang === "id" ? DESC_ID[skill.id] ?? skill.description : skill.description}</span>
         <span className={styles.bar} role="presentation">
           <span className={styles.barFill} style={{ width: visible ? `${levelWidth(skill.level)}%` : "0%" }} />
         </span>
@@ -157,6 +186,7 @@ function SkillCard({ skill, index }: { skill: Skill; index: number }) {
 }
 
 const Skills: React.FC = () => {
+  const { lang, t } = useLang();
   const [group, setGroup] = useState<"all" | Group>("all");
   const list = skills.filter((s) => group === "all" || s.group === group);
 
@@ -166,11 +196,14 @@ const Skills: React.FC = () => {
       <div className={styles.inner}>
         <SectionHeading
           id="skills-heading"
-          eyebrow="Skills & tools"
-          parts={[{ text: "A toolbox for" }, { text: "production support", accent: true }, { text: "and" }, { text: "product building", accent: true }]}
+          eyebrow={t("Skills & tools", "Keahlian & alat")}
+          parts={t(
+            [{ text: "A toolbox for" }, { text: "production support", accent: true }, { text: "and" }, { text: "product building", accent: true }],
+            [{ text: "Perangkat untuk" }, { text: "dukungan production", accent: true }, { text: "dan" }, { text: "pembuatan produk", accent: true }]
+          )}
         />
 
-        <div data-reveal="up" className={styles.tabs} role="tablist" aria-label="Skill groups">
+        <div data-reveal="up" className={styles.tabs} role="tablist" aria-label={t("Skill groups", "Kelompok keahlian")}>
           {GROUPS.map((g) => (
             <button
               key={g.key}
@@ -180,7 +213,7 @@ const Skills: React.FC = () => {
               className={`${styles.tab} ${group === g.key ? styles.tabActive : ""}`}
               onClick={() => setGroup(g.key)}
             >
-              {g.label}
+              {lang === "id" ? g.id : g.label}
             </button>
           ))}
         </div>
@@ -191,22 +224,22 @@ const Skills: React.FC = () => {
           ))}
         </div>
 
-        <h3 className={styles.certTitle} data-reveal="up">Certifications &amp; publications</h3>
+        <h3 className={styles.certTitle} data-reveal="up">{t("Certifications & publications", "Sertifikasi & publikasi")}</h3>
         <div className={styles.certGrid} data-reveal="up">
           {certificates.map((c) => (
             <a key={c.id} href={asset(c.link)} target="_blank" rel="noopener noreferrer" className={styles.cert}>
               <span className={styles.certHead}>
                 <Award size={26} style={{ color: c.color }} aria-hidden="true" />
                 <span className={styles.certStatus}>
-                  <CheckCircle size={13} aria-hidden="true" /> {c.status}
+                  <CheckCircle size={13} aria-hidden="true" /> {t(c.status, "Selesai")}
                 </span>
               </span>
               <span className={styles.certName}>{c.title}</span>
               <span className={styles.certIssuer}>{c.issuer}</span>
-              <span className={styles.certDesc}>{c.description}</span>
+              <span className={styles.certDesc}>{lang === "id" ? CERT_DESC_ID[c.id] ?? c.description : c.description}</span>
               <span className={styles.certFoot}>
                 <span className={styles.certDate}><Calendar size={12} aria-hidden="true" /> {c.date}</span>
-                <span className={styles.certView}><Eye size={13} aria-hidden="true" /> View</span>
+                <span className={styles.certView}><Eye size={13} aria-hidden="true" /> {t("View", "Lihat")}</span>
               </span>
             </a>
           ))}
