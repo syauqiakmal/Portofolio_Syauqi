@@ -6,6 +6,7 @@ import { Download, Eye, EyeOff, Briefcase, GraduationCap } from "lucide-react";
 import SectionHeading from "../components/SectionHeading";
 import styles from "./about.module.css";
 import CV from "../cv/cv";
+import { asset } from "../lib/asset";
 
 const ROLES = [
   "IT Support & Application Engineer",
@@ -171,7 +172,7 @@ export default function About() {
           >
             <div className={styles.avatarWrap}>
                             <Image
-                src="/potosidang.jpg"
+                src={asset("/potosidang.jpg")}
                 alt="Portrait of Syauqi Akmal Deffansyah"
                 width={160}
                 height={160}
@@ -198,7 +199,7 @@ export default function About() {
             </div>
 
             <div className={styles.actions}>
-              <a className={styles.btnPrimary} href="/CV_Syauqi_Akmal_Deffansyah_2026.pdf" download="CV_Syauqi_Akmal_Deffansyah.pdf">
+              <a className={styles.btnPrimary} href={asset("/CV_Syauqi_Akmal_Deffansyah_2026.pdf")} download="CV_Syauqi_Akmal_Deffansyah.pdf">
                 <Download size={16} aria-hidden="true" /> Download CV
               </a>
               <button type="button" className={styles.btnGhost} aria-expanded={showCV} onClick={() => setShowCV((v) => !v)}>

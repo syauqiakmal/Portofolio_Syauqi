@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, Menu, X } from "lucide-react";
 import styles from "./Header.module.css";
+import { asset } from "../lib/asset";
 
 const LINKS = [
   { id: "home", label: "Home" },
@@ -105,7 +106,7 @@ const Header = () => {
             </ul>
 
             <div className={styles.actions}>
-              <a href="/CV_Syauqi_Akmal_Deffansyah_2026.pdf" download="CV_Syauqi_Akmal_Deffansyah.pdf" className={styles.cta}>
+              <a href={asset("/CV_Syauqi_Akmal_Deffansyah_2026.pdf")} download="CV_Syauqi_Akmal_Deffansyah.pdf" className={styles.cta}>
                 <Download size={16} aria-hidden="true" /> <span>CV</span>
               </a>
               <button
@@ -131,7 +132,7 @@ const Header = () => {
                   {l.label}
                 </a>
               ))}
-              <a href="/CV_Syauqi_Akmal_Deffansyah_2026.pdf" download="CV_Syauqi_Akmal_Deffansyah.pdf" className={styles.drawerCta}>
+              <a href={asset("/CV_Syauqi_Akmal_Deffansyah_2026.pdf")} download="CV_Syauqi_Akmal_Deffansyah.pdf" className={styles.drawerCta}>
                 <Download size={16} aria-hidden="true" /> Download CV
               </a>
             </div>

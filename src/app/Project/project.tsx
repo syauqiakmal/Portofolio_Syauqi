@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { asset } from "../lib/asset";
 import Image from "next/image";
 import { Github, ExternalLink, X, ChevronLeft, ChevronRight, Calendar, Building2, FlaskConical, Rocket } from "lucide-react";
 import SectionHeading from "../components/SectionHeading";
@@ -423,7 +424,7 @@ const ProjectsPortfolio: React.FC = () => {
               <div className={styles.gallery}>
                 <Image
                   key={selected.images[imgIndex]}
-                  src={selected.images[imgIndex]}
+                  src={asset(selected.images[imgIndex])}
                   alt={`${selected.title}, screenshot ${imgIndex + 1}`}
                   fill
                   sizes="(max-width: 900px) 100vw, 900px"
@@ -528,7 +529,7 @@ function Card({ project, index, onOpen }: { project: Project; index: number; onO
       <span className={styles.cover}>
         {cover ? (
           <span className={styles.coverInner}>
-            <Image src={cover} alt="" fill sizes="(max-width: 900px) 100vw, 360px" className={styles.coverImg} />
+            <Image src={asset(cover)} alt="" fill sizes="(max-width: 900px) 100vw, 360px" className={styles.coverImg} />
           </span>
         ) : (
           <span className={`${styles.coverArt} ${styles[`art_${cat}`]}`}>

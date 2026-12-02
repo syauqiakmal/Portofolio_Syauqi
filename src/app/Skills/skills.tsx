@@ -5,6 +5,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import SectionHeading from "../components/SectionHeading";
+import { asset } from "../lib/asset";
 import styles from "./skills.module.css";
 
 type Group = "frontend" | "backend" | "data" | "integration";
@@ -193,7 +194,7 @@ const Skills: React.FC = () => {
         <h3 className={styles.certTitle} data-reveal="up">Certifications &amp; publications</h3>
         <div className={styles.certGrid} data-reveal="up">
           {certificates.map((c) => (
-            <a key={c.id} href={c.link} target="_blank" rel="noopener noreferrer" className={styles.cert}>
+            <a key={c.id} href={asset(c.link)} target="_blank" rel="noopener noreferrer" className={styles.cert}>
               <span className={styles.certHead}>
                 <Award size={26} style={{ color: c.color }} aria-hidden="true" />
                 <span className={styles.certStatus}>

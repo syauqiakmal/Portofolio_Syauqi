@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { asset } from "./lib/asset";
 import { Geist, Geist_Mono, Anton, Instrument_Serif, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
@@ -18,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://portofolio-syauqi.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://portofolio-syauqi.vercel.app"),
   title: "Syauqi Akmal Deffansyah | IT Support & Fullstack Developer",
   description:
     "Portfolio of Syauqi Akmal Deffansyah: IT Support & Maintenance Engineer for treasury systems (OPICS) and Fullstack Developer (React, Next.js, Java Spring Boot, PostgreSQL).",
@@ -28,9 +29,9 @@ export const metadata: Metadata = {
     title: "Syauqi Akmal Deffansyah | IT Support & Fullstack Developer",
     description: "IT Support & Maintenance Engineer (OPICS) and Fullstack Developer. Projects, skills, and CV.",
     type: "website",
-    images: ["/foto.png"],
+    images: [asset("/foto.png")],
   },
-  icons: "/foto.png",
+  icons: asset("/foto.png"),
 };
 
 export default function RootLayout({

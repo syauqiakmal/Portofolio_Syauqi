@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowUpRight, Download, Landmark, Map as MapIcon, Network, Repeat, Satellite, ShieldCheck, Ticket } from "lucide-react";
 import type { Scene3D } from "./scene3d";
 import { CHAPTERS, DONE, NOW, STATS, TAGS, type Row } from "./storyData";
+import { asset } from "../lib/asset";
 import styles from "./heroStory.module.css";
 
 const STEP_SECONDS = 4.5;
@@ -231,8 +232,8 @@ export default function HeroStory({ goto }: { goto: (id: string) => (e: React.Mo
         <div ref={layerRef} className={styles.personLayer}>
           <div ref={personRef} className={styles.person}>
             <div className={styles.rise}>
-              <Image src="/syauqi-portrait-bw.webp" alt="Syauqi Akmal Deffansyah" fill priority unoptimized className={styles.photo} />
-              <Image src="/syauqi-portrait.webp" alt="" aria-hidden="true" fill priority unoptimized className={`${styles.photo} ${styles.color}`} />
+              <Image src={asset("/syauqi-portrait-bw.webp")} alt="Syauqi Akmal Deffansyah" fill priority unoptimized className={styles.photo} />
+              <Image src={asset("/syauqi-portrait.webp")} alt="" aria-hidden="true" fill priority unoptimized className={`${styles.photo} ${styles.color}`} />
             </div>
           </div>
         </div>
@@ -288,7 +289,7 @@ export default function HeroStory({ goto }: { goto: (id: string) => (e: React.Mo
 
               <div className={styles.cta}>
                 <a href="#projects" onClick={goto("projects")} className={styles.btnPrimary}>View my work</a>
-                <a href="/CV_Syauqi_Akmal_Deffansyah_2026.pdf" download="CV_Syauqi_Akmal_Deffansyah.pdf" className={styles.btnGhost}>
+                <a href={asset("/CV_Syauqi_Akmal_Deffansyah_2026.pdf")} download="CV_Syauqi_Akmal_Deffansyah.pdf" className={styles.btnGhost}>
                   <Download size={16} aria-hidden="true" /> CV
                 </a>
               </div>
