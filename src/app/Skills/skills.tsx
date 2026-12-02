@@ -1,156 +1,217 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Award, Calendar, CheckCircle, Eye } from 'lucide-react';
-import styles from './skills.module.css';
-import Image from "next/image";
+"use client";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Award, Calendar, CheckCircle, Eye, Network, Repeat, Layers, Landmark, ShieldAlert, ShieldCheck, Terminal,
+  type LucideIcon,
+} from "lucide-react";
+import SectionHeading from "../components/SectionHeading";
+import styles from "./skills.module.css";
 
-const Skills: React.FC = () => {
-  const [_hoveredSkill, setHoveredSkill] = useState<number | null>(null);
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const skillsRef = useRef<HTMLDivElement[]>([]);
+type Group = "frontend" | "backend" | "data" | "integration";
 
-  useEffect(() => {
-    let scrollY = 0;
-    let isScrolling = false;
+interface Skill {
+  id: number;
+  name: string;
+  group: Group;
+  level: number; // internal score; shown as a label
+  description: string;
+  logo?: string;
+  icon?: LucideIcon;
+}
 
-    const handleScroll = () => {
-      if (!isScrolling) {
-        requestAnimationFrame(() => {
-          const currentScrollY = window.scrollY;
-          const velocity = currentScrollY - scrollY;
-          const skewValue = Math.max(-20, Math.min(20, velocity * -0.02));
+const DEV = "https://cdn.jsdelivr.net/gh/devicons/devicon/icons";
 
-          skillsRef.current.forEach(skill => {
-            if (skill) {
-              skill.style.transform = `skewY(${skewValue}deg) perspective(1000px)`;
-            }
-          });
+const skills: Skill[] = [
+  // Integration & support
+  { id: 101, name: "SmartIn / BI-FAST", group: "integration", level: 80, description: "Gateway support, tracing, new features", icon: Network },
+  { id: 102, name: "MT-to-MX (ISO 20022)", group: "integration", level: 80, description: "Conversion, RCA, UAT/SIT", icon: Repeat },
+  { id: 103, name: "WSO2 Micro Integrator", group: "integration", level: 75, description: "Carbon apps, hot deploy, logs", icon: Layers },
+  { id: 104, name: "OPICS", group: "integration", level: 78, description: "Treasury support, EIR, maintenance", icon: Landmark },
+  { id: 105, name: "Incident & RCA", group: "integration", level: 85, description: "Incident reports, P1 to P4 handling", icon: ShieldAlert },
+  { id: 106, name: "App Security Hardening", group: "integration", level: 80, description: "CSRF, OTP, AES-256-GCM, XSS", icon: ShieldCheck },
+  { id: 107, name: "Linux", group: "integration", level: 75, description: "Server support, logs, maintenance", logo: `${DEV}/linux/linux-original.svg` },
+  { id: 108, name: "Command line & logs", group: "integration", level: 78, description: "Log queries, SQL tracing, scripts", icon: Terminal },
+  // Frontend
+  { id: 1, name: "JavaScript", group: "frontend", level: 95, description: "ES6+, TypeScript, Node.js", logo: `${DEV}/javascript/javascript-original.svg` },
+  { id: 2, name: "React", group: "frontend", level: 90, description: "Hooks, Context, Redux", logo: `${DEV}/react/react-original.svg` },
+  { id: 3, name: "Next.js", group: "frontend", level: 85, description: "SSR, SSG, API Routes", logo: `${DEV}/nextjs/nextjs-original.svg` },
+  { id: 4, name: "React Native", group: "frontend", level: 80, description: "Mobile development, Expo", logo: `${DEV}/react/react-original.svg` },
+  { id: 7, name: "TypeScript", group: "frontend", level: 82, description: "Type safety, interfaces", logo: `${DEV}/typescript/typescript-original.svg` },
+  { id: 8, name: "HTML5", group: "frontend", level: 95, description: "Semantic HTML, accessibility", logo: `${DEV}/html5/html5-original.svg` },
+  { id: 9, name: "CSS3", group: "frontend", level: 90, description: "Flexbox, Grid, animations", logo: `${DEV}/css3/css3-original.svg` },
+  { id: 10, name: "Vue.js", group: "frontend", level: 70, description: "Composition API", logo: `${DEV}/vuejs/vuejs-original.svg` },
+  // Backend
+  { id: 16, name: "Java Spring Boot", group: "backend", level: 75, description: "REST API, CISA ticketing backend", logo: `${DEV}/spring/spring-original.svg` },
+  { id: 15, name: "Golang", group: "backend", level: 90, description: "API development, concurrency", logo: `${DEV}/go/go-original.svg` },
+  { id: 5, name: "Python", group: "backend", level: 85, description: "FastAPI, Flask, Django", logo: `${DEV}/python/python-original.svg` },
+  { id: 6, name: "Node.js", group: "backend", level: 88, description: "Express, APIs", logo: `${DEV}/nodejs/nodejs-original.svg` },
+  { id: 11, name: "Laravel", group: "backend", level: 75, description: "MVC, Blade, API development", logo: `${DEV}/laravel/laravel-original.svg` },
+  // Data & DevOps
+  { id: 14, name: "PostgreSQL", group: "data", level: 90, description: "SQL, JSONB, PostGIS", logo: `${DEV}/postgresql/postgresql-original.svg` },
+  { id: 13, name: "MongoDB", group: "data", level: 70, description: "NoSQL, aggregation", logo: `${DEV}/mongodb/mongodb-original.svg` },
+  { id: 12, name: "Docker", group: "data", level: 80, description: "Containerization", logo: `${DEV}/docker/docker-original.svg` },
+  { id: 18, name: "SQL", group: "data", level: 80, description: "Queries, troubleshooting, tracing", logo: `${DEV}/mysql/mysql-original.svg` },
+];
 
-          scrollY = currentScrollY;
-          isScrolling = false;
-
-          setTimeout(() => {
-            if (Math.abs(velocity) < 1) {
-              skillsRef.current.forEach(skill => {
-                if (skill) {
-                  skill.style.transform = 'skewY(0deg) perspective(1000px)';
-                }
-              });
-            }
-          }, 100);
-        });
-        isScrolling = true;
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-const skills = [
-  { id: 1, name: 'JavaScript', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg', level: 95, description: 'ES6+, TypeScript, Node.js' },
-  { id: 2, name: 'React', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg', level: 90, description: 'Hooks, Context, Redux' },
-  { id: 3, name: 'Next.js', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg', level: 85, description: 'SSR, SSG, API Routes' },
-  { id: 4, name: 'React Native', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg', level: 80, description: 'Mobile Development, Expo' },
-  { id: 5, name: 'Python', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg', level: 85, description: 'Django, Flask, FastAPI' },
-  { id: 6, name: 'Node.js', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg', level: 88, description: 'Express, MongoDB, APIs' },
-  { id: 7, name: 'TypeScript', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg', level: 82, description: 'Type Safety, Interfaces' },
-  { id: 8, name: 'HTML5', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg', level: 95, description: 'Semantic HTML, Accessibility' },
-  { id: 9, name: 'CSS3', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg', level: 90, description: 'Flexbox, Grid, Animations' },
-  { id: 10, name: 'Vue.js', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vuejs/vuejs-original.svg', level: 70, description: 'Composition API, Vuex' },
-  { id: 11, name: 'Laravel', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/laravel/laravel-original.svg', level: 75, description: 'MVC, Blade, API Development' },
-  { id: 12, name: 'Docker', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg', level: 80, description: 'Containerization, K8s' },
-  { id: 13, name: 'MongoDB', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg', level: 70, description: 'NoSQL, Aggregation' },
-  { id: 14, name: 'PostgreSQL', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg', level: 90, description: 'SQL, JSONB, PostGIS' },
-  { id: 15, name: 'Golang', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/go/go-original.svg', level: 90, description: 'API Development, Concurrency' }
+const GROUPS: { key: "all" | Group; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "integration", label: "Integration & Support" },
+  { key: "frontend", label: "Frontend" },
+  { key: "backend", label: "Backend" },
+  { key: "data", label: "Data & DevOps" },
 ];
 
 const certificates = [
-  { 
-    id: 1, 
-    title: 'Author & Presenter of Paper at International Conference on Data Science and Its Application (ICoDSA)', 
-    issuer: 'Jakarta', 
-    date: '2024', 
-    status: 'Completed', 
-    color: '#FF9500', 
-    link: 'https://drive.google.com/file/d/1eoydk7oQwbh5ewMr8Ge_34sKtLhDvPOt/view', 
-    credlyId: 'ICoDSA-2024',
-    description: 'Presented research paper at ICoDSA focusing on data science applications.'
+  {
+    id: 1,
+    title: "Author & Presenter of Paper at International Conference on Data Science and Its Application (ICoDSA)",
+    issuer: "Jakarta",
+    date: "2024",
+    status: "Completed",
+    color: "#a06a2c",
+    link: "https://drive.google.com/file/d/1eoydk7oQwbh5ewMr8Ge_34sKtLhDvPOt/view",
+    credlyId: "ICoDSA-2024",
+    description: "Presented a research paper at ICoDSA on data science applications.",
   },
-  { 
-    id: 2, 
-    title: 'Member in Frontend Certificate', 
-    issuer: 'Bina Nusantara Computer Club - Jakarta', 
-    date: '2022', 
-    status: 'Completed', 
-    color: '#61DAFB', 
-    link: 'https://drive.google.com/file/d/1uI0nTw14mAnqISsnndK1nhwog_PpHrrV/view', 
-    credlyId: 'BNCC-FE',
-    description: `• Built and structured web applications using HTML, CSS, and JavaScript.
-• Developed responsive user interfaces with CSS Flexbox, Grid, and media queries.
-• Implemented dynamic functionality using JavaScript for DOM manipulation and API integration.
-• Integrated Firebase services for authentication, real-time database, and cloud storage.
-• Optimized performance and accessibility to enhance user experience.
-• Worked collaboratively on projects using Git and version control systems.`
-  }
+  {
+    id: 2,
+    title: "Member in Frontend Certificate",
+    issuer: "Bina Nusantara Computer Club - Jakarta",
+    date: "2022",
+    status: "Completed",
+    color: "#4b6b78",
+    link: "https://drive.google.com/file/d/1uI0nTw14mAnqISsnndK1nhwog_PpHrrV/view",
+    credlyId: "BNCC-FE",
+    description: "Built responsive web applications with HTML, CSS, JavaScript, Firebase, and Git in an agile team.",
+  },
+  {
+    id: 3,
+    title: "Bootcamp Certificate PT Abhimata Persada - Syauqi Akmal Deffansyah",
+    issuer: "PT Abhimata Persada - Jakarta",
+    date: "2026",
+    status: "Completed",
+    color: "#5f6e59",
+    link: "/Bootcamp Certificate - Syauqi Akmal Deffansyah.pdf",
+    credlyId: "PTAP-BC",
+    description: "Banking, treasury, trade finance, and payment systems; built the CISA ticketing frontend; microservices with Golang, Redis, RabbitMQ, PostgreSQL, and Docker.",
+  },
 ];
 
-  return (
-    <div>
-      <div className={styles.skillsWrapper} ref={wrapperRef}>
-        <div className={styles.skillsContent}>
-          <div className={styles.skillsText}>TECHNICAL SKILLS</div>
-          <div className={styles.skillsGrid}>
-            {skills.map((skill, index) => (
-              <div
-                key={skill.id}
-                ref={el => { if (el) skillsRef.current[index] = el }}
-                className={styles.skillItem}
-                onMouseEnter={() => setHoveredSkill(skill.id)}
-                onMouseLeave={() => setHoveredSkill(null)}
-              >
-                <div className={styles.skillWrapper}>
-                  <Image
-                    src={skill.logo}
-                    alt={skill.name}
-                    fill
-                    className={styles.skillLogo}
-                  />
-                </div>
-                <div className={styles.skillName}>{skill.name}</div>
-                <div className={styles.skillLevel}>{skill.level}%</div>
-                <div className={styles.skillProgress}>
-                  <div className={styles.skillProgressBar} style={{ width: `${skill.level}%` }}></div>
-                </div>
-                <div className={styles.skillDescription}>{skill.description}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+const levelLabel = (level: number) => (level >= 90 ? "Advanced" : level >= 78 ? "Proficient" : "Working knowledge");
+const levelWidth = (level: number) => (level >= 90 ? 92 : level >= 78 ? 72 : 52);
 
-      <div className={styles.certificatesSection}>
-        <h2 className={styles.certificatesTitle}>Certifications</h2>
-        <div className={styles.certificatesGrid}>
-          {certificates.map(cert => (
-            <a key={cert.id} href={cert.link} target="_blank" rel="noopener noreferrer" className={styles.certificateCard}>
-              <div className={styles.certificateHeader}>
-                <Award size={28} style={{ color: cert.color }} />
-                <div className={styles.certificateStatus}>
-                  <CheckCircle size={14} /> {cert.status}
-                </div>
-              </div>
-              <div className={styles.certificateTitle}>{cert.title}</div>
-              <div className={styles.certificateIssuer}>{cert.issuer}</div>
-              <div className={styles.certificateFooter}>
-                <div className={styles.certificateDate}><Calendar size={12} /> {cert.date}</div>
-                <div className={styles.certificateId}>{cert.credlyId}</div>
-              </div>
-              <div className={styles.viewButton}><Eye size={12} /> View</div>
+function useReveal<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") { setVisible(true); return; }
+    const io = new IntersectionObserver(
+      (entries) => { if (entries.some((e) => e.isIntersecting)) { setVisible(true); io.disconnect(); } },
+      { threshold: 0.15 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return { ref, visible };
+}
+
+function SkillCard({ skill, index }: { skill: Skill; index: number }) {
+  const { ref, visible } = useReveal<HTMLDivElement>();
+  const Icon = skill.icon;
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    el.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+  return (
+    <div
+      ref={ref}
+      className={`${styles.card} ${visible ? styles.cardIn : ""}`}
+      style={{ transitionDelay: `${(index % 4) * 70}ms` }}
+      onPointerMove={onMove}
+    >
+      <div className={styles.iconBox}>
+        {Icon ? (
+          <Icon size={26} aria-hidden="true" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={skill.logo} alt="" width={30} height={30} loading="lazy" />
+        )}
+      </div>
+      <div className={styles.cardText}>
+        <div className={styles.nameRow}>
+          <span className={styles.name}>{skill.name}</span>
+          <span className={styles.levelTag}>{levelLabel(skill.level)}</span>
+        </div>
+        <span className={styles.desc}>{skill.description}</span>
+        <span className={styles.bar} role="presentation">
+          <span className={styles.barFill} style={{ width: visible ? `${levelWidth(skill.level)}%` : "0%" }} />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+const Skills: React.FC = () => {
+  const [group, setGroup] = useState<"all" | Group>("all");
+  const list = skills.filter((s) => group === "all" || s.group === group);
+
+  return (
+    <section className={styles.section} aria-labelledby="skills-heading">
+
+      <div className={styles.inner}>
+        <SectionHeading
+          id="skills-heading"
+          eyebrow="Skills & tools"
+          parts={[{ text: "A toolbox for" }, { text: "production support", accent: true }, { text: "and" }, { text: "product building", accent: true }]}
+        />
+
+        <div data-reveal="up" className={styles.tabs} role="tablist" aria-label="Skill groups">
+          {GROUPS.map((g) => (
+            <button
+              key={g.key}
+              type="button"
+              role="tab"
+              aria-selected={group === g.key}
+              className={`${styles.tab} ${group === g.key ? styles.tabActive : ""}`}
+              onClick={() => setGroup(g.key)}
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
+
+        <div className={styles.grid} key={group}>
+          {list.map((s, i) => (
+            <SkillCard key={s.id} skill={s} index={i} />
+          ))}
+        </div>
+
+        <h3 className={styles.certTitle} data-reveal="up">Certifications &amp; publications</h3>
+        <div className={styles.certGrid} data-reveal="up">
+          {certificates.map((c) => (
+            <a key={c.id} href={c.link} target="_blank" rel="noopener noreferrer" className={styles.cert}>
+              <span className={styles.certHead}>
+                <Award size={26} style={{ color: c.color }} aria-hidden="true" />
+                <span className={styles.certStatus}>
+                  <CheckCircle size={13} aria-hidden="true" /> {c.status}
+                </span>
+              </span>
+              <span className={styles.certName}>{c.title}</span>
+              <span className={styles.certIssuer}>{c.issuer}</span>
+              <span className={styles.certDesc}>{c.description}</span>
+              <span className={styles.certFoot}>
+                <span className={styles.certDate}><Calendar size={12} aria-hidden="true" /> {c.date}</span>
+                <span className={styles.certView}><Eye size={13} aria-hidden="true" /> View</span>
+              </span>
             </a>
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

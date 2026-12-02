@@ -1,262 +1,43 @@
-/* === WRAPPER === */
-.skillsWrapper {
-  overflow: hidden;
+.section {
   position: relative;
-  width: 100%;
-  background: linear-gradient(135deg, #2e9b24 0%, #054d09 50%, #000 100%);
-  padding: 60px 20px;
+  padding: clamp(4rem, 9vw, 7.5rem) clamp(1rem, 4vw, 2.5rem);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--paper);
 }
+.inner { max-width: 1100px; margin: 0 auto; }
+.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-bottom: clamp(1.8rem, 4vw, 2.6rem); }
+.tab {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.5rem 1.15rem; border-radius: 999px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink-2); font-size: 0.9rem; font-weight: 600; transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.tab:hover { border-color: var(--accent); color: var(--ink); }
+.tabActive, .tabActive:hover { background: var(--ink); color: #f6f1e8; border-color: var(--ink); }
 
-/* === BACKGROUND TEXT === */
-.skillsText {
-  position: relative;
-  top: 1vh;
-  font-family: 'Arial Black', sans-serif;
-  font-weight: 900;
-  font-size: clamp(3rem, 10vw, 8rem);
-  text-align: center;
-  width: 100%;
-  color: transparent;
-  -webkit-text-stroke-width: 2px;
-  -webkit-text-stroke-color: rgba(255, 255, 255, 0.5);
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* === SKILLS GRID === */
-.skillsGrid {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 25px;
-  justify-content: center;
-  align-items: stretch;
-  margin: 0 auto;
-  max-width: 1000px;
-  z-index: 2;
-}
-
-/* === SKILL ITEM === */
-.skillItem {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(10px);
-  border-radius: 16px;
-  padding: 20px;
-  text-align: center;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  min-height: 180px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.skillItem:hover {
-  transform: translateY(-6px) scale(1.03);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
-}
-
-/* === SKILL LOGO === */
-.skillWrapper {
-  position: relative;
-  width: 60px;
-  height: 60px;
-}
-
-
-.skillLogo {
-  width: 60px;
-  height: 60px;
-  object-fit: contain;
-  margin-bottom: 12px;
-  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.3));
-  transition: transform 0.3s ease;
-}
-
-.skillItem:hover .skillLogo {
-  transform: scale(1.1) rotate(5deg);
-}
-
-/* === SKILL TEXT === */
-.skillName {
-  font-size: 14px;
-  font-weight: bold;
-  margin-bottom: 6px;
-  color: white;
-}
-
-.skillLevel {
-  font-size: 12px;
-  font-weight: 600;
-  color: #f7f7f7;
-  margin-bottom: 8px;
-}
-
-/* === SKILL PROGRESS === */
-.skillProgress {
-  width: 100%;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 2px;
-  overflow: hidden;
-  margin-bottom: 6px;
-}
-
-.skillProgressBar {
-  height: 100%;
-  background: linear-gradient(90deg, #ddebdb, #0dc916);
-  border-radius: 2px;
-  transition: width 0.8s ease;
-  box-shadow: 0 0 8px rgba(46, 155, 36, 0.5);
-}
-
-/* === SKILL DESCRIPTION === */
-.skillDescription {
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.7);
-  line-height: 1.2;
-}
-
-/* === Certificates Section === */
-.certificatesSection {
-  position: relative;
-  z-index: 10;
-  background: linear-gradient(135deg, #000 0%, #054d09 50%, #2e9b24 100%);
-  padding: 80px 20px;
-  margin-top: 100px;
-}
-
-.certificatesTitle {
-  text-align: center;
-  font-size: 3rem;
-  font-weight: bold;
-  background: linear-gradient(45deg, #41d334, #f3f3f3);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  margin-bottom: 50px;
-}
-
-.certificatesGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 24px;
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-.certificateCard {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 16px;
-  padding: 24px;
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-  text-decoration: none;
-}
-
-.certificateCard:hover {
-  transform: translateY(-6px) scale(1.02);
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.certificateHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.certificateStatus {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  color: #1be709;
-}
-
-.certificateTitle {
-  font-size: 16px;
-  font-weight: bold;
-  margin-bottom: 6px;
-  color: white;
-}
-
-.certificateIssuer {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.certificateFooter {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 16px;
-}
-
-.certificateDate {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.certificateId {
-  font-size: 11px;
-  font-family: monospace;
-  background: rgba(33, 163, 21, 0);
-  padding: 4px 6px;
-  border-radius: 4px;
-  color: #50d36100;
-}
-
-.viewButton {
-  position: absolute;
-  bottom: 16px;
-  right: 16px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  color: #1cec09;
-  background: rgb(46, 155, 36);
-  padding: 6px 10px;
-  border-radius: 16px;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: all 0.3s ease;
-}
-
-.certificateCard:hover .viewButton {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* === Responsive === */
-@media (max-width: 768px) {
-  .skillsText {
-    font-size: 10vw;
-  }
-  .skillsGrid {
-    padding-top: 40vh;
-    grid-template-columns: repeat(10, 10%);
-    grid-template-rows: repeat(40, auto);
-  }
-}
-@media (max-width: 480px) {
-  .skillsGrid {
-    padding: 20px;
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: auto;
-    gap: 16px;
-  }
-  .skillItem {
-    min-height: 140px;
-  }
-  .certificatesSection {
-    padding: 40px 15px;
-  }
-}
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: clamp(0.8rem, 1.6vw, 1.1rem); }
+.card { position: relative; display: flex; align-items: flex-start; gap: 0.9rem; padding: 1.1rem 1.15rem; border: 1px solid var(--line); background: var(--card); border-radius: 1.4rem; opacity: 0; transform: translateY(30px); transition: opacity 0.6s var(--ease), transform 0.7s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s ease; }
+.cardIn { opacity: 1; transform: none; }
+.card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: rgba(125, 98, 66, 0.4); }
+.iconBox { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 0.9rem; background: var(--paper-2); color: var(--accent); }
+.iconBox img { display: block; object-fit: contain; filter: saturate(0.55); transition: filter 0.3s ease; }
+.card:hover .iconBox img { filter: none; }
+.cardText { display: flex; flex: 1; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.nameRow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.name { font-family: var(--font-heading), system-ui, sans-serif; font-size: 0.98rem; font-weight: 600; }
+.levelTag { color: var(--accent); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; }
+.desc { color: var(--ink-3); font-size: 0.81rem; line-height: 1.5; }
+.bar { display: block; height: 3px; margin-top: 0.4rem; overflow: hidden; border-radius: 999px; background: var(--paper-2); }
+.barFill { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 1.3s var(--ease) 0.25s; }
+.certTitle { margin: clamp(3rem, 7vw, 5rem) 0 1.8rem; text-align: center; font-family: var(--font-heading), system-ui, sans-serif; font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 600; }
+.certGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 1.1rem; }
+.cert { display: flex; flex-direction: column; gap: 0.55rem; padding: 1.4rem; text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: var(--card); border-radius: 1.4rem; transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease); }
+.cert:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+.certHead { display: flex; align-items: center; justify-content: space-between; }
+.certStatus { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--sage); font-size: 0.74rem; }
+.certName { font-family: var(--font-heading), system-ui, sans-serif; font-weight: 600; line-height: 1.4; text-wrap: balance; }
+.certIssuer { color: var(--accent); font-size: 0.84rem; }
+.certDesc { color: var(--ink-3); font-size: 0.84rem; line-height: 1.6; }
+.certFoot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 0.6rem; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 0.78rem; }
+.certDate, .certView { display: inline-flex; align-items: center; gap: 0.3rem; }
+.certView { color: var(--ink); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .card { opacity: 1; transform: none; } .barFill { transition: none; } }

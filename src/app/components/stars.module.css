@@ -1,0 +1,30 @@
+.stars {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.slot {
+  position: absolute;
+  will-change: transform;
+}
+
+.dot {
+  display: block;
+  border-radius: 50%;
+  animation: twinkle 5s ease-in-out infinite;
+}
+
+.a { background: #34d399; box-shadow: 0 0 14px 3px rgba(52, 211, 153, 0.55); }
+.b { background: #22d3ee; box-shadow: 0 0 14px 3px rgba(34, 211, 238, 0.55); }
+.c { background: #a78bfa; box-shadow: 0 0 14px 3px rgba(167, 139, 250, 0.55); }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot { animation: none; opacity: 0.6; }
+}

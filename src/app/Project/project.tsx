@@ -1,9 +1,11 @@
-import React, { useState, useEffect, useMemo } from 'react';
-// import { ChevronDown, ChevronUp, ExternalLink, Github, Eye, Calendar, Code, Star } from 'lucide-react';
+"use client";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import Image from "next/image";
+import { Github, ExternalLink, X, ChevronLeft, ChevronRight, Calendar, Building2, FlaskConical, Rocket } from "lucide-react";
+import SectionHeading from "../components/SectionHeading";
 import styles from "./project.module.css";
-import Image from 'next/image';
 
-// Type definitions
 interface ProjectDetails {
   description: string;
   features: string[];
@@ -15,26 +17,180 @@ interface Project {
   id: number;
   title: string;
   shortDesc: string;
-  images: string[]; // Changed from image to images array
+  images: string[];
   image: string;
   tech: string[];
-  status: 'Completed' | 'In Progress' | 'Planning';
+  status: "Completed" | "In Progress" | "Planning";
   date: string;
   github: string;
   demo: string;
   details: ProjectDetails;
 }
 
+type Category = "all" | "work" | "research" | "personal";
+
+const CATEGORY_OF: Record<number, Exclude<Category, "all">> = {
+  6: "work", 7: "work", 8: "work", 9: "work", 10: "work",
+  1: "research", 3: "research", 2: "research",
+  4: "personal", 5: "personal",
+};
+
+const FILTERS: { key: Category; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "work", label: "Work" },
+  { key: "research", label: "Research" },
+  { key: "personal", label: "Personal" },
+];
+
+const CATEGORY_ICON = { work: Building2, research: FlaskConical, personal: Rocket };
+
+function useReveal<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") { setVisible(true); return; }
+    const io = new IntersectionObserver(
+      (entries) => { if (entries.some((e) => e.isIntersecting)) { setVisible(true); io.disconnect(); } },
+      { threshold: 0.15 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return { ref, visible };
+}
+
+const formatDate = (d: string) =>
+  new Date(d + "T00:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+
 const ProjectsPortfolio: React.FC = () => {
-  const [expandedProject, setExpandedProject] = useState<number | null>(null);
-  const [visibleProjects, setVisibleProjects] = useState<number>(6);
-  const [projectCount, setProjectCount] = useState<number>(0);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [currentImageIndex, setCurrentImageIndex] = useState<{[key: number]: number}>({});
+  const [filter, setFilter] = useState<Category>("all");
+  const [selected, setSelected] = useState<Project | null>(null);
+  const [imgIndex, setImgIndex] = useState(0);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const lastFocus = useRef<HTMLElement | null>(null);
 
-
-  // Data project dummy - bisa diganti dengan data real
-  const projects = useMemo<Project[]>(() => [
+    const projects = useMemo<Project[]>(() => [
+  {
+    id: 6,
+    title: "CISA – Internal Ticketing System (PT Abhimata Persada)",
+    shortDesc: "Frontend for an internal support ticketing system with SLA time tracking",
+    images: [],
+    image: "",
+    tech: ["React.js", "Tailwind CSS", "Java Spring Boot", "PostgreSQL", "JWT", "Metabase"],
+    status: "Completed",
+    date: "2026-02-06",
+    github: "",
+    demo: "",
+    details: {
+      description: "CISA adalah sistem ticketing internal PT Abhimata Persada untuk mencatat, mengelompokkan, dan memantau tiket support beserta perhitungan waktu SLA. Dikerjakan dalam tim beranggotakan empat orang; saya mengerjakan bagian frontend.",
+      features: [
+        "Create Ticket dengan filter produk dan customer",
+        "Manajemen produk, customer product, dan user (dengan pencarian)",
+        "Halaman profil, login, dan sidebar pengelompokan tiket",
+        "Ekspor data dan unduhan laporan Excel dari Metabase",
+        "Tampilan responsif untuk mobile",
+        "Redesign UI modul ticketing dan cache master data untuk mempercepat pemuatan halaman"
+      ],
+      challenges: "Memigrasikan seluruh komponen dari CSS biasa ke Tailwind CSS dan menyatukan tema tampilan tanpa merusak alur tiket yang sudah berjalan.",
+      outcome: "Digunakan sebagai sistem ticketing internal perusahaan. Kode bersifat privat milik perusahaan sehingga tidak dipublikasikan."
+    }
+  },
+  {
+    id: 7,
+    title: "Smartfair BBA: Web Application Security Hardening (Bank Bumi Arta)",
+    shortDesc: "Security hardening of Smartfair, a banking web application, against a minimum secure-development standard: 52 of 58 controls implemented and tested",
+    images: [],
+    image: "",
+    tech: ["PHP", "Java (Tomcat)", "JSP", "AES-256-GCM", "CSRF Protection", "OTP", "Automated Testing"],
+    status: "In Progress",
+    date: "2026-11-17",
+    github: "",
+    demo: "",
+    details: {
+      description: "Pengamanan aplikasi web pelaporan keuangan milik klien perbankan dengan mengikuti standar minimal pengembangan aplikasi perusahaan dan implementasi acuan dari aplikasi sejenis.",
+      features: [
+        "Login: captcha, lockout akun, dan OTP lewat email",
+        "Token CSRF di setiap request POST dan ID sesi baru setelah login",
+        "Aturan password, riwayat password, dan alur ganti password",
+        "Validasi unggah file (nama, ekstensi, ukuran, isi)",
+        "Enkripsi data AES-256-GCM dengan kunci di luar kode",
+        "Penyaringan dan encoding input untuk mencegah XSS"
+      ],
+      challenges: "Aplikasi berjalan sebagai PHP di dalam Tomcat (Quercus) sehingga sesi dibagi antara JSP dan PHP; setiap langkah harus diuji dan berkas aslinya dicadangkan sebelum diubah.",
+      outcome: "52 dari 58 butir standar keamanan sudah diterapkan dan teruji: 202 uji otomatis lulus di 12 rangkaian, ditambah 15 pengecekan manual di Chrome. Delapan masalah nyata ikut ditutup, termasuk XSS di 11 halaman. Sisanya menunggu keputusan atau dikerjakan di sisi server."
+    }
+  },
+  {
+    id: 8,
+    title: "SmartIn BI-FAST Gateway: Support & Operations Handbook (Bank UOB Indonesia)",
+    shortDesc: "Production support, new-feature implementation, and an interactive operations handbook for the SmartIn BI-FAST gateway",
+    images: [],
+    image: "",
+    tech: ["SmartIn", "BI-FAST", "HSM", "HTTPS / TCP", "SQL", "Log analysis"],
+    status: "In Progress",
+    date: "2026-11-15",
+    github: "",
+    demo: "",
+    details: {
+      description: "SmartIn berada di antara Core Banking dan CI-Connector BI-FAST: mengubah TCP menjadi HTTPS serta memasang dan memeriksa tanda tangan digital melalui HSM tanpa mengubah isi pesan. Setelah go-live (15 November 2026), saya melakukan health check, memperbaiki masalah baru di production, dan mengimplementasikan fitur tambahan.",
+      features: [
+        "Health check dan cek preventif setelah go-live",
+        "Troubleshooting transaksi: pelacakan lewat log dan SQL berdasarkan ID dan jam transaksi",
+        "Buku saku operasional interaktif (HTML): peta alur OFI/RFI, generator command, daftar cek, runbook go-live, dan kamus kode",
+        "Implementasi fitur tambahan dan perbaikan issue baru"
+      ],
+      challenges: "Menelusuri titik berhentinya transaksi di antara Core Banking, gateway, adapter, HSM, dan BI-FAST, serta menjaga agar perbaikan di production tidak mengganggu transaksi yang berjalan.",
+      outcome: "Tim memiliki panduan operasional tunggal untuk pemantauan dan penelusuran masalah. Kode dan detail teknis bersifat privat milik perusahaan dan klien."
+    }
+  },
+  {
+    id: 9,
+    title: "MT-to-MX (ISO 20022) Converter (Bank Mega Syariah)",
+    shortDesc: "Support, fixes, and UAT documentation for an MT-to-MX message converter on WSO2 Micro Integrator",
+    images: [],
+    image: "",
+    tech: ["WSO2 Micro Integrator", "ISO 20022", "SWIFT MT/MX", "SFTP", "PostgreSQL", "UAT/SIT"],
+    status: "In Progress",
+    date: "2026-11-12",
+    github: "",
+    demo: "",
+    details: {
+      description: "Converter yang mengubah pesan SWIFT MT (MT103, MT200, MT202, MT210, MT300) menjadi pesan ISO 20022 (pacs) dan mengirimnya ke SWIFT Alliance Access melalui SFTP. Saya menganalisis log, menelusuri akar masalah, men-deploy perbaikan, dan menyusun dokumen UAT/SIT serta incident report.",
+      features: [
+        "Analisis log dan root-cause analysis untuk delay transaksi, BICFI kosong, dan masalah IBAN",
+        "Hot-deploy perbaikan Carbon Application tanpa restart layanan",
+        "Dokumen UAT/SIT dan incident report untuk setiap perbaikan",
+        "Verifikasi perbaikan 24 temuan (3 Critical, 6 High, 9 Medium, 6 Low) sebelum deployment production"
+      ],
+      challenges: "Satu berkas yang gagal dipindahkan dapat menahan seluruh antrean pemrosesan; akar masalah ditemukan di tingkat kode, bukan di infrastruktur.",
+      outcome: "Perbaikan terverifikasi lewat UAT dan dijadwalkan untuk deployment production bersama IT Change Management klien."
+    }
+  },
+  {
+    id: 10,
+      title: "OPICS Treasury Support (Bank Jtrust Indonesia and Bank Syariah Indonesia)",
+      shortDesc: "Production support for the OPICS treasury system: incident handling, migration runbook review, and preventive maintenance reports",
+      images: [],
+      image: "",
+      tech: ["OPICS", "Treasury", "Incident Management", "Preventive Maintenance"],
+      status: "In Progress",
+      date: "2026-11-01",
+      github: "",
+      demo: "",
+      details: {
+        description: "Production support for OPICS, the treasury system used at Bank Jtrust Indonesia and Bank Syariah Indonesia.",
+        features: [
+          "Handling production incidents and tracking them by severity (P1 to P4)",
+          "Writing incident reports with response and resolution times",
+          "Reviewing migration runbooks",
+          "Preparing preventive maintenance reports"
+        ],
+        challenges: "Treasury problems affect daily bank operations, so each issue has to be analysed carefully and recorded clearly.",
+        outcome: "Ongoing support, with incidents and maintenance documented for each bank."
+      }
+    },
   {
     id: 1,
     title: " Internship Frontend Developer Project in Bina Nusantara Grup: Petahilirisasi.id",
@@ -132,7 +288,7 @@ const ProjectsPortfolio: React.FC = () => {
     tech: ["HTML", "CSS", "JavaScript"],
     status: "Completed",
     date: "2024-01-10",
-    github: "https://github.com/syauqiakmal/furniture-shop",
+    github: "", // repo furniture-shop tidak ditemukan di GitHub (404); isi lagi kalau sudah dipublikasikan
     demo: "",
     details: {
       description: "Website toko furnitur interaktif dengan desain responsif dan UI yang user-friendly.",
@@ -154,7 +310,7 @@ const ProjectsPortfolio: React.FC = () => {
     tech: ["Golang", "Docker", "PostgreSQL", "Redis", "RabbitMQ"],
     status: "Completed",
     date: "2025-03-01",
-    github: "https://github.com/syauqiakmal/instagram-microservice", // ganti jika sudah ada repo
+    github: "", // repo instagram-microservice tidak ditemukan di GitHub (404); isi lagi kalau sudah dipublikasikan
     demo: "",
     details: {
       description: "Instagram Microservice built with Golang using Docker, PostgreSQL, Redis, and RabbitMQ. Features include user authentication, posts, comments, likes, and media handling. Optimized with Redis caching and RabbitMQ for async tasks.",
@@ -169,408 +325,234 @@ const ProjectsPortfolio: React.FC = () => {
       outcome: "Berhasil membangun platform dengan performa cepat, skalabel, dan mudah di-maintain."
     }
   }
-  ], []); // ✅ kosong = cuma dibuat sekali
+  ], []);
 
-  // Initialize image indices
+  const list = useMemo(
+    () =>
+      [...projects]
+        .filter((p) => filter === "all" || CATEGORY_OF[p.id] === filter)
+        .sort((a, b) => (a.date < b.date ? 1 : -1)),
+    [projects, filter]
+  );
+
+  // the dashboard on the front page can ask for a project's details
   useEffect(() => {
-    const initialIndices: { [key: number]: number } = {};
-    projects.forEach(project => {
-      initialIndices[project.id] = 0;
-    });
-    setCurrentImageIndex(initialIndices);
-  }, [projects]); // ✅ sekarang aman
-
-  // Auto-slide images
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentImageIndex(prev => {
-        const newIndices = { ...prev };
-        projects.forEach(project => {
-          if (project.images.length > 1) {
-            newIndices[project.id] = (prev[project.id] + 1) % project.images.length;
-          }
-        });
-        return newIndices;
-      });
-    }, 3000); // Change image every 3 seconds
-
-    return () => clearInterval(interval);
+    const show = (e: Event) => {
+      const found = projects.find((p) => p.id === (e as CustomEvent<number>).detail);
+      if (!found) return;
+      lastFocus.current = document.activeElement as HTMLElement;
+      setImgIndex(0);
+      setSelected(found);
+    };
+    window.addEventListener("open-project", show);
+    return () => window.removeEventListener("open-project", show);
   }, [projects]);
 
-  // Animation untuk counter
+  const open = (p: Project) => {
+    lastFocus.current = document.activeElement as HTMLElement;
+    setImgIndex(0);
+    setSelected(p);
+  };
+  const close = () => {
+    setSelected(null);
+    lastFocus.current?.focus();
+  };
+
   useEffect(() => {
-    setIsLoading(true);
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-      const interval = setInterval(() => {
-        setProjectCount(prev => {
-          if (prev < projects.length) {
-            return prev + 1;
-          }
-          clearInterval(interval);
-          return prev;
-        });
-      }, 150);
-    }, 500);
+    if (!selected) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowRight") setImgIndex((i) => (selected.images.length ? (i + 1) % selected.images.length : 0));
+      if (e.key === "ArrowLeft") setImgIndex((i) => (selected.images.length ? (i - 1 + selected.images.length) % selected.images.length : 0));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [selected]);
 
-    return () => clearTimeout(timer);
-  }, [projects.length]);
+  return (
+    <section className={styles.section} aria-labelledby="projects-heading">
 
-  const toggleProject = (projectId: number): void => {
-    setExpandedProject(expandedProject === projectId ? null : projectId);
-  };
+      <div className={styles.inner}>
+        <SectionHeading
+          id="projects-heading"
+          eyebrow="Selected work"
+          parts={[{ text: "Things I have" }, { text: "built, secured,", accent: true }, { text: "and kept running" }]}
+          lead="From banking integration systems in production to geospatial dashboards and full-stack apps."
+        />
 
-  const loadMoreProjects = (): void => {
-    setVisibleProjects(prev => Math.min(prev + 3, projects.length));
-  };
-
-  const getStatusColor = (status: Project['status']): string => {
-    switch (status) {
-      case 'Completed': return 'bg-green-500';
-      case 'In Progress': return 'bg-yellow-500';
-      case 'Planning': return 'bg-blue-500';
-      default: return 'bg-gray-500';
-    }
-  };
-
- return (
-    <div className={styles.container}>
-      {/* Header Section */}
-      <div className={styles.headerWrapper}>
-        <div className={styles.header}>
-          <div className={styles.headerTitleWrapper}>
-            <h1 className={styles.headerTitle}>My Projects</h1>
-            <div className={styles.pulseCircle}></div>
-            <div className={styles.bounceCircle}></div>
-          </div>
-
-          {/* Project Counter */}
-          <div className={styles.counterWrapper}>
-            <div className={styles.counterBox}>
-              <div className={styles.counterContent}>
-                <div className={styles.counterNumber}>
-                  {isLoading ? (
-                    <div className={styles.spinner}></div>
-                  ) : (
-                    <span className={styles.counterGradient}>
-                      {projectCount.toString().padStart(2, "0")}
-                    </span>
-                  )}
-                </div>
-                <div className={styles.counterText}>
-                  <p>Total</p>
-                  <p>Projects</p>
-                </div>
-              </div>
-              <div className={styles.progressBarWrapper}>
-                <div
-                  className={styles.progressBar}
-                  style={{
-                    width: `${(projectCount / projects.length) * 100}%`,
-                  }}
-                ></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {expandedProject && (
-          <div className={styles.detailsWrapper}>
-            {(() => {
-              const selectedProject = projects.find(
-                (p) => p.id === expandedProject
-              );
-              if (!selectedProject) return null;
-
-              return (
-                <div className={styles.detailsCard}>
-                  {/* Header Section */}
-                  <div className={styles.detailsHeader}>
-                    <div className={styles.detailsHeaderContent}>
-                      <div className={styles.detailsHeaderLeft}>
-                         <div className={styles.carouselWrapper}
-                          onMouseDown={(e) => {
-                            e.currentTarget.dataset.dragging = "true";
-                            e.currentTarget.dataset.startX = String(e.clientX); // simpan sebagai string
-                          }}
-                          onMouseMove={(e) => {
-                            if (e.currentTarget.dataset.dragging === "true") {
-                              const startX = parseFloat(e.currentTarget.dataset.startX ?? "0");
-                              const diff = e.clientX - startX;
-                              const track = e.currentTarget.querySelector<HTMLElement>(`.${styles.carouselTrack}`);
-                              if (track) {
-                                track.style.transform =
-                                  `translateX(calc(-${(currentImageIndex[selectedProject.id] || 0) * 100}% + ${diff}px))`;
-                              }
-                            }
-                          }}
-                          onMouseUp={(e) => {
-                            if (e.currentTarget.dataset.dragging === "true") {
-                              e.currentTarget.dataset.dragging = "false";
-                              const startX = parseFloat(e.currentTarget.dataset.startX ?? "0");
-                              const diff = e.clientX - startX;
-                              const track = e.currentTarget.querySelector<HTMLElement>(`.${styles.carouselTrack}`);
-                            
-                              if (diff > 50) {
-                                setCurrentImageIndex((prev) => ({
-                                  ...prev,
-                                  [selectedProject.id]:
-                                    (currentImageIndex[selectedProject.id] || 0) === 0
-                                      ? selectedProject.images.length - 1
-                                      : (currentImageIndex[selectedProject.id] || 0) - 1,
-                                }));
-                              } else if (diff < -50) {
-                                setCurrentImageIndex((prev) => ({
-                                  ...prev,
-                                  [selectedProject.id]:
-                                    (currentImageIndex[selectedProject.id] || 0) === selectedProject.images.length - 1
-                                      ? 0
-                                      : (currentImageIndex[selectedProject.id] || 0) + 1,
-                                }));
-                              } else if (track) {
-                                track.style.transform =
-                                  `translateX(-${(currentImageIndex[selectedProject.id] || 0) * 100}%)`;
-                              }
-                            }
-                          }}
-                        >
-                        
-                          <div
-                            className={styles.carouselTrack}
-                            style={{ transform: `translateX(-${(currentImageIndex[selectedProject.id] || 0) * 100}%)` }}
-                          >
-                           {selectedProject.images?.length > 0 ? (
-                            selectedProject.images.map((image, index) => (
-                              <div key={index} className={styles.carouselImageWrapper}>
-                                <Image
-                                  src={image}
-                                  alt={`${selectedProject.title} ${index + 1}`}
-                                  fill
-                                  className={styles.carouselImage}
-                                />
-                              </div>
-                            ))
-                          ) : (
-                            <div className={styles.carouselImageWrapper}>
-                              <Image
-                                src="/placeholder.png"
-                                alt="No image available"
-                                fill
-                                className={styles.carouselImage}
-                              />
-                            </div>
-                          )}
-
-                          </div>
-                          
-                          {/* Tombol navigasi */}
-                          <button
-                            className={`${styles.carouselButton} ${styles.left}`}
-                            onClick={() =>
-                              setCurrentImageIndex((prev) => ({
-                                ...prev,
-                                [selectedProject.id]:
-                                  (currentImageIndex[selectedProject.id] || 0) === 0
-                                    ? selectedProject.images.length - 1
-                                    : (currentImageIndex[selectedProject.id] || 0) - 1,
-                              }))
-                            }
-                          >
-                            ❮
-                          </button>
-                          <button
-                            className={`${styles.carouselButton} ${styles.right}`}
-                            onClick={() =>
-                              setCurrentImageIndex((prev) => ({
-                                ...prev,
-                                [selectedProject.id]:
-                                  (currentImageIndex[selectedProject.id] || 0) === selectedProject.images.length - 1
-                                    ? 0
-                                    : (currentImageIndex[selectedProject.id] || 0) + 1,
-                              }))
-                            }
-                          >
-                            ❯
-                          </button>
-                          
-                          {/* Dots indikator */}
-                          <div className={styles.carouselDots}>
-                            {selectedProject.images.map((_, index) => (
-                              <div
-                                key={index}
-                                className={`${styles.carouselDot} ${
-                                  index === (currentImageIndex[selectedProject.id] || 0)
-                                    ? styles.active
-                                    : ""
-                                }`}
-                                onClick={() =>
-                                  setCurrentImageIndex((prev) => ({
-                                    ...prev,
-                                    [selectedProject.id]: index,
-                                  }))
-                                }
-                              ></div>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div>
-                          <h2 className={styles.detailsTitle}>
-                            {selectedProject.title}
-                          </h2>
-                          <p className={styles.detailsSubtitle}>
-                            {selectedProject.shortDesc}
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => setExpandedProject(null)}
-                        className={styles.closeButton}
-                      >
-                        Close
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Details Grid */}
-                  <div className={styles.detailsContent}>
-                    <div className={styles.detailsSection}>
-                      <h4>Description</h4>
-                      <p>{selectedProject.details.description}</p>
-                    </div>
-                      <div className={styles.detailsSection}>
-                        <h4>Key Features</h4>
-                        <ul>
-                          {selectedProject.details.features.map((feature, idx) => (
-                            <li key={idx} dangerouslySetInnerHTML={{ __html: feature }} />
-                          ))}
-                        </ul>
-                      </div>
-                    <div className={styles.detailsSection}>
-                      <h4>Tech Stack</h4>
-                      <div className={styles.techList}>
-                        {selectedProject.tech.map((tech, idx) => (
-                          <span key={idx} className={styles.techBadge}>
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <div className={styles.detailsSection}>
-                      <h4>Challenges</h4>
-                      <p>{selectedProject.details.challenges}</p>
-                    </div>
-                    <div className={styles.detailsSection}>
-                      <h4>Outcome</h4>
-                      <p>{selectedProject.details.outcome}</p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-        )}
-
-      {/* Projects Grid */}
-      <div className={styles.gridWrapper}>
-        <div className={styles.grid}>
-          {projects.slice(0, visibleProjects).map((project, index) => (
-            <div
-              key={project.id}
-              className={styles.card}
-              style={{
-                animationDelay: `${index * 0.1}s`,
-              }}
+        <div data-reveal="up" className={styles.filters} role="tablist" aria-label="Filter projects">
+          {FILTERS.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              role="tab"
+              aria-selected={filter === f.key}
+              className={`${styles.filter} ${filter === f.key ? styles.filterActive : ""}`}
+              onClick={() => setFilter(f.key)}
             >
-              {/* Project Image */}
-              <div className={styles.cardImageWrapper}>
-                {project.images.map((image, imgIndex) => (
-                  <Image
-                    key={imgIndex}
-                    src={image}
-                    alt={`${project.title} ${imgIndex + 1}`}
-                    fill // ganti width/height jadi full container
-                    className={`${styles.slideshowImage} ${
-                      imgIndex === (currentImageIndex[project.id] || 0) 
-                        ? 'opacity-100' 
-                        : 'opacity-0'
-                    }`}
-                    sizes="(max-width: 768px) 100vw, 50vw" // biar responsif
-                    priority={imgIndex === 0} // gambar pertama diprioritaskan
-                  />
-                ))}
-                <div className={styles.cardImageOverlay}></div>
-
-                {/* Status Badge */}
-                <div className={styles.statusWrapper}>
-                  <div className={`${styles.statusBadge} ${getStatusColor(project.status)}`}>
-                    <div className={styles.statusDot}></div>
-                    <span>{project.status}</span>
-                  </div>
-                </div>
-
-                {/* Tech Stack */}
-                <div className={styles.techStackWrapper}>
-                  {project.tech.slice(0, 3).map((tech, idx) => (
-                    <span key={idx} className={styles.techBadge}>
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Project Info */}
-              <div className={styles.cardInfo}>
-                <div className={styles.cardHeader}>
-                  <h3 className={styles.cardTitle}>{project.title}</h3>
-                  <div className={styles.cardDate}>
-                    {project.date}
-                  </div>
-                </div>
-
-                <p className={styles.cardDescription}>{project.shortDesc}</p>
-
-                {/* Action Buttons */}
-                <div className={styles.cardActions}>
-                  <div className={styles.actionButtons}>
-                    <a href={project.github} className={styles.iconButton}>
-                      Code
-                    </a>
-                    {project.demo && project.demo.trim() !== "" && (
-                      <a href={project.demo} className={styles.iconButton}>
-                        Demo
-                      </a>
-                    )}
-                  </div>
-
-                  <button
-                    onClick={() => toggleProject(project.id)}
-                    className={styles.detailsButton}
-                  >
-                    <span>Details</span>
-                    {expandedProject === project.id ? "▲" : "▼"}
-                  </button>
-                </div>
-              </div>
-            </div>
+              {f.label}
+              <span className={styles.count}>
+                {f.key === "all" ? projects.length : projects.filter((p) => CATEGORY_OF[p.id] === f.key).length}
+              </span>
+            </button>
           ))}
         </div>
 
-        
-
-        {visibleProjects < projects.length && (
-          <div className={styles.loadMoreWrapper}>
-            <button
-              onClick={loadMoreProjects}
-              className={styles.loadMoreButton}
-            >
-              Load More Projects ↓
-            </button>
-          </div>
-        )}
+        <div className={styles.grid}>
+          {list.map((p, i) => (
+            <Card key={p.id} project={p} index={i} onOpen={() => open(p)} />
+          ))}
+        </div>
       </div>
-    </div>
+
+      {/* rendered on <body>: the scroll-scaled section would otherwise trap the fixed overlay */}
+      {selected && createPortal(
+        <div className={styles.overlay} onMouseDown={(e) => e.target === e.currentTarget && close()}>
+          <div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+            <button ref={closeRef} type="button" className={styles.closeBtn} onClick={close} aria-label="Close project details">
+              <X size={18} aria-hidden="true" />
+            </button>
+
+            {selected.images.length > 0 && (
+              <div className={styles.gallery}>
+                <Image
+                  key={selected.images[imgIndex]}
+                  src={selected.images[imgIndex]}
+                  alt={`${selected.title}, screenshot ${imgIndex + 1}`}
+                  fill
+                  sizes="(max-width: 900px) 100vw, 900px"
+                  className={styles.galleryImg}
+                />
+                {selected.images.length > 1 && (
+                  <>
+                    <button type="button" className={`${styles.nav} ${styles.navPrev}`} aria-label="Previous image"
+                      onClick={() => setImgIndex((i) => (i - 1 + selected.images.length) % selected.images.length)}>
+                      <ChevronLeft size={20} aria-hidden="true" />
+                    </button>
+                    <button type="button" className={`${styles.nav} ${styles.navNext}`} aria-label="Next image"
+                      onClick={() => setImgIndex((i) => (i + 1) % selected.images.length)}>
+                      <ChevronRight size={20} aria-hidden="true" />
+                    </button>
+                    <div className={styles.dots} aria-hidden="true">
+                      {selected.images.map((_, i) => (
+                        <span key={i} className={`${styles.dot} ${i === imgIndex ? styles.dotActive : ""}`} />
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            <div className={styles.modalBody}>
+              <div className={styles.modalMeta}>
+                <span className={`${styles.status} ${selected.status === "Completed" ? styles.done : styles.progress}`}>
+                  {selected.status}
+                </span>
+                <span className={styles.date}><Calendar size={13} aria-hidden="true" /> {formatDate(selected.date)}</span>
+              </div>
+              <h3 id="project-modal-title" className={styles.modalTitle}>{selected.title.trim()}</h3>
+              <p className={styles.modalText}>{selected.details.description}</p>
+
+              <h4 className={styles.modalHeading}>Highlights</h4>
+              <ul className={styles.featureList}>
+                {selected.details.features.map((f) => <li key={f}>{f}</li>)}
+              </ul>
+
+              <div className={styles.twoCol}>
+                <div>
+                  <h4 className={styles.modalHeading}>Challenge</h4>
+                  <p className={styles.modalText}>{selected.details.challenges}</p>
+                </div>
+                <div>
+                  <h4 className={styles.modalHeading}>Outcome</h4>
+                  <p className={styles.modalText}>{selected.details.outcome}</p>
+                </div>
+              </div>
+
+              <div className={styles.techRow}>
+                {selected.tech.map((t) => <span key={t} className={styles.tech}>{t}</span>)}
+              </div>
+
+              {(selected.github || selected.demo) && (
+                <div className={styles.linkRow}>
+                  {selected.demo && (
+                    <a className={styles.btnPrimary} href={selected.demo} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink size={16} aria-hidden="true" /> Live demo
+                    </a>
+                  )}
+                  {selected.github && selected.github.trim() !== "" && (
+                    <a className={styles.btnGhost} href={selected.github} target="_blank" rel="noopener noreferrer">
+                      <Github size={16} aria-hidden="true" /> Code
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+    </section>
+  );
+};
+
+function Card({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
+  const { ref, visible } = useReveal<HTMLButtonElement>();
+  const cat = CATEGORY_OF[project.id] ?? "personal";
+  const Icon = CATEGORY_ICON[cat];
+  const cover = project.images[0];
+
+  const onMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    el.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={`${styles.card} ${visible ? styles.cardIn : ""}`}
+      style={{ transitionDelay: `${(index % 3) * 90}ms` }}
+      onClick={onOpen}
+      onPointerMove={onMove}
+      aria-label={`Open details: ${project.title.trim()}`}
+    >
+      <span className={styles.cover}>
+        {cover ? (
+          <span className={styles.coverInner}>
+            <Image src={cover} alt="" fill sizes="(max-width: 900px) 100vw, 360px" className={styles.coverImg} />
+          </span>
+        ) : (
+          <span className={`${styles.coverArt} ${styles[`art_${cat}`]}`}>
+            <Icon size={42} aria-hidden="true" />
+          </span>
+        )}
+        <span className={`${styles.status} ${project.status === "Completed" ? styles.done : styles.progress}`}>
+          {project.status}
+        </span>
+      </span>
+      <span className={styles.cardBody}>
+        <span className={styles.cardMeta}>
+          <span className={styles.catLabel}>{cat}</span>
+          <span className={styles.date}><Calendar size={12} aria-hidden="true" /> {formatDate(project.date)}</span>
+        </span>
+        <span className={styles.cardTitle}>{project.title.trim()}</span>
+        <span className={styles.cardDesc}>{project.shortDesc.trim()}</span>
+        <span className={styles.techRow}>
+          {project.tech.slice(0, 4).map((t) => <span key={t} className={styles.tech}>{t}</span>)}
+          {project.tech.length > 4 && <span className={styles.tech}>+{project.tech.length - 4}</span>}
+        </span>
+        <span className={styles.more}>View details →</span>
+      </span>
+    </button>
   );
 }
 

@@ -5,14 +5,14 @@ const CV = () => {
       <div className={styles.pdfViewerBox}>
         <h2 className={styles.pdfTitle}>My CV</h2>
         <iframe
-          src="/Resume-syauqi.pdf"
+          src="/CV_Syauqi_Akmal_Deffansyah_2026.pdf"
           className={styles.pdfFrame}
           title="CV Preview"
         ></iframe>
 
 
         <div className={styles.pdfActions}>
-          <a href="/Resume-syauqi.pdf" download className={styles.pdfButton}>
+          <a href="/CV_Syauqi_Akmal_Deffansyah_2026.pdf" download="CV_Syauqi_Akmal_Deffansyah.pdf" className={styles.pdfButton}>
             Download CV
           </a>
           {/* <a href="/portfolio.pdf" download className={styles.pdfButton}>

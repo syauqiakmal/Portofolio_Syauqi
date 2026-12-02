@@ -1,101 +1,147 @@
 "use client";
-import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useRef, useState } from "react";
+import { Download, Menu, X } from "lucide-react";
 import styles from "./Header.module.css";
 
-// interface HeaderProps {
-//   scrollToSection: (section: string) => void; // 🔹 fungsi dari parent
-// }
+const LINKS = [
+  { id: "home", label: "Home" },
+  { id: "about", label: "About" },
+  { id: "projects", label: "Projects" },
+  { id: "skills", label: "Skills" },
+  { id: "contact", label: "Contact" },
+];
 
 const Header = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState("home");
+  const barRef = useRef<HTMLSpanElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
 
-    const menuWrapperRef = useRef<HTMLDivElement>(null);
-
-  const toggleMenu = () => setIsMenuOpen(prev => !prev);
-
-  // Tutup menu jika klik di luar
+  /* Header style + scroll progress */
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        menuWrapperRef.current &&
-        !menuWrapperRef.current.contains(event.target as Node)
-      ) {
-        setIsMenuOpen(false);
-      }
-    }
-
-    document.addEventListener("pointerdown", handleClickOutside);
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
-      document.removeEventListener("pointerdown", handleClickOutside);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
     };
   }, []);
 
+  /* Scroll-spy */
+  useEffect(() => {
+    const targets = LINKS.map((l) => document.getElementById(l.id)).filter(Boolean) as HTMLElement[];
+    if (!targets.length || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) setActive(visible[0].target.id);
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: [0, 0.1, 0.4] }
+    );
+    targets.forEach((t) => io.observe(t));
+    return () => io.disconnect();
+  }, []);
+
+  /* Close mobile menu on outside click or Escape */
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const go = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    setOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    history.replaceState(null, "", `#${id}`);
+  };
+
   return (
-    <header className={styles.header}>
-      <nav className={styles.nav}>
-        <div className={styles.navInner}  ref={menuWrapperRef}>
-          {/* Logo */}
-          <div>
-            <Link href="/" className={styles.logo}>
-              Portofolio
-            </Link>
-          </div>
+    <>
+      <a href="#main" className={styles.skip}>Skip to content</a>
+      <header className={`${styles.header} ${scrolled ? styles.scrolled : ""}`} data-active={active}>
+        <nav className={styles.nav} aria-label="Main navigation">
+          <div className={styles.inner} ref={wrapRef}>
+            <a href="#home" onClick={go("home")} className={styles.logo} aria-label="Syauqi Akmal Deffansyah, back to top">
+              <span className={styles.mark} aria-hidden="true">S</span>
+              <span className={styles.logoText}>Syauqi<span className={styles.dot}>.</span></span>
+            </a>
 
-          {/* Desktop Navigation */}
-          {/* <div className={styles.desktopNav}>
-            <div style={{ display: "flex", gap: "2rem" }}>
-              <button onClick={() => scrollToSection("about")} className={styles.navLink}>About</button>
-              <button onClick={() => scrollToSection("projects")} className={styles.navLink}>Projects</button>
-              <button onClick={() => scrollToSection("skills")} className={styles.navLink}>Skills</button>
-              <button onClick={() => scrollToSection("contact")} className={styles.navLink}>Contact</button>
+            <ul className={styles.links}>
+              {LINKS.map((l) => (
+                <li key={l.id}>
+                  <a
+                    href={`#${l.id}`}
+                    onClick={go(l.id)}
+                    className={`${styles.link} ${active === l.id ? styles.linkActive : ""}`}
+                    aria-current={active === l.id ? "true" : undefined}
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+
+            <div className={styles.actions}>
+              <a href="/CV_Syauqi_Akmal_Deffansyah_2026.pdf" download="CV_Syauqi_Akmal_Deffansyah.pdf" className={styles.cta}>
+                <Download size={16} aria-hidden="true" /> <span>CV</span>
+              </a>
+              <button
+                type="button"
+                className={styles.burger}
+                onClick={() => setOpen((v) => !v)}
+                aria-expanded={open}
+                aria-controls="mobile-menu"
+                aria-label={open ? "Close menu" : "Open menu"}
+              >
+                {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+              </button>
             </div>
-          </div> */}
 
-          {/* CTA */}
-          <div className={styles.desktopNav}>
-            <Link href="#contact" className={styles.ctaButton}>
-              <svg className="inline h-5 w-5 mr-2" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
-              </svg>
-              Download CV
-            </Link>
+            <div id="mobile-menu" className={`${styles.drawer} ${open ? styles.drawerOpen : ""}`} hidden={!open}>
+              {LINKS.map((l) => (
+                <a
+                  key={l.id}
+                  href={`#${l.id}`}
+                  onClick={go(l.id)}
+                  className={`${styles.drawerLink} ${active === l.id ? styles.drawerActive : ""}`}
+                >
+                  {l.label}
+                </a>
+              ))}
+              <a href="/CV_Syauqi_Akmal_Deffansyah_2026.pdf" download="CV_Syauqi_Akmal_Deffansyah.pdf" className={styles.drawerCta}>
+                <Download size={16} aria-hidden="true" /> Download CV
+              </a>
+            </div>
           </div>
-
-          {/* Mobile Menu Button */}
-          <div className="md:hidden">
-            <button onClick={toggleMenu} className={styles.mobileMenuBtn}>
-              <span className="sr-only">Open main menu</span>
-              {!isMenuOpen ? (
-                <svg className="h-6 w-6" viewBox="0 0 24 24">
-                  <path stroke="currentColor" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-              ) : (
-                <svg className="h-6 w-6" viewBox="0 0 24 24">
-                  <path stroke="currentColor" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Nav */}
-        {isMenuOpen && (
-          <div className={styles.mobileNav}>
-            {/* <button onClick={() => { scrollToSection("about"); setIsMenuOpen(false); }} className={styles.mobileNavLink}>About</button>
-            <button onClick={() => { scrollToSection("projects"); setIsMenuOpen(false); }} className={styles.mobileNavLink}>Projects</button>
-            <button onClick={() => { scrollToSection("skills"); setIsMenuOpen(false); }} className={styles.mobileNavLink}>Skills</button>
-            <button onClick={() => { scrollToSection("contact"); setIsMenuOpen(false); }} className={styles.mobileNavLink}>Contact</button> */}
-            <Link href="#contact" className={styles.mobileCTA} onClick={() => setIsMenuOpen(false)}>
-              <svg className="inline h-5 w-5 mr-2" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
-              </svg>
-              Download CV
-            </Link>
-          </div>
-        )}
-      </nav>
-    </header>
+        </nav>
+        <span className={styles.progress} aria-hidden="true">
+          <span ref={barRef} className={styles.progressBar} />
+        </span>
+      </header>
+    </>
   );
 };
 
